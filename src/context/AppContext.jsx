@@ -15,6 +15,13 @@ import { dbEnabled, fetchMoods, saveMoods, fetchProblems, saveProblems } from '.
 
 const AppContext = createContext(null);
 
+const readStoredNumber = (key, fallback) => {
+  const saved = localStorage.getItem(key);
+  if (saved === null || saved === '') return fallback;
+  const parsed = Number(saved);
+  return Number.isFinite(parsed) ? parsed : fallback;
+};
+
 export function AppProvider({ children }) {
   // ─── Theme State (Defaulting to Dark Premium Navy) ─────────
   const [darkMode, setDarkMode] = useState(() => {
@@ -58,8 +65,16 @@ export function AppProvider({ children }) {
     return saved ? JSON.parse(saved) : TODAY_MOOD_DEFAULT;
   });
 
-  const [energy, setEnergy] = useState(CURRENT_ENERGY);
-  const [stress, setStress] = useState(CURRENT_STRESS);
+  const [energy, setEnergy] = useState(() => readStoredNumber('mindmate-energy', CURRENT_ENERGY));
+  const [stress, setStress] = useState(() => readStoredNumber('mindmate-stress', CURRENT_STRESS));
+
+  useEffect(() => {
+    localStorage.setItem('mindmate-energy', JSON.stringify(energy));
+  }, [energy]);
+
+  useEffect(() => {
+    localStorage.setItem('mindmate-stress', JSON.stringify(stress));
+  }, [stress]);
 
   const saveTodayMood = (mood) => {
     setTodayMood(mood);
